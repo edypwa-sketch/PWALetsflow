@@ -1117,6 +1117,10 @@ table.tspipes td{padding:2px 4px}table.tspipes .sdin{width:58px}
 #meterBtn .mtbad{font-style:normal;display:inline-block;min-width:16px;padding:0 4px;margin-left:2px;border-radius:8px;background:#fee2e2;color:#b91c1c;font:700 10.5px var(--mono);line-height:15px;text-align:center}
 footer .ftbtn{font:600 11px var(--font);color:#0b2540;background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer;white-space:nowrap}footer .ftbtn:hover:not(:disabled){background:#e0f2fe;border-color:#7dd3fc}footer .ftbtn:disabled{opacity:.45;cursor:default}
 table.datbl{border-collapse:collapse}table.datbl td{padding:3px 6px;border-bottom:1px solid #f1f5f9}table.datbl td.n{text-align:right;font-family:var(--mono)}
+.lbtn.linst{background:#ecfeff;color:var(--navy);border:1.5px solid #67c5d9;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px;margin-top:8px}.lbtn.linst:hover{background:#cffafe}
+.lbtn.linst small{font-size:11.5px;font-weight:500;color:#475569}.linsth{margin-top:8px;font-size:12px;color:#475569;text-align:center;line-height:1.5}
+.sbanner .sbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.sbanner .sbtns .btn{text-decoration:none}
+.bkpwa{display:inline-flex;gap:8px;align-items:center;margin-left:8px}.bkpwa:empty{display:none}
 /* ---- v0.7.0 pressure monitoring mode ---- */
 nav#montools,aside#monpanel,#monLegend{display:none}
 #app.monmode nav#tools,#app.monmode aside#panel,#app.monmode #timebar,#app.monmode #legend{display:none!important}
@@ -1281,6 +1285,7 @@ table.lktop{margin-top:4px}
       </form>
       <div class="lor">หรือ</div>
       <button class="lbtn ltry" type="button" id="lgTry">ทดลองใช้ <small>เข้าโปรแกรมทันที ไม่ต้องเข้าสู่ระบบ</small></button>
+      <div id="lgPwa" data-pwaslot="login"></div>
       <datalist id="regUnitList"></datalist>
       <div id="lgMsg" class="lmsg"></div>
       <div class="ldev">พัฒนาโดย <b>กองเทคโนโลยีสารสนเทศระบบจำหน่าย</b><br>สำนักควบคุมน้ำสูญเสีย · การประปาส่วนภูมิภาค<br><a href="#" onclick="event.preventDefault(); openAbout('platform')" style="color:inherit;opacity:.85;text-decoration:underline">เกี่ยวกับ Platform</a></div>
@@ -1522,7 +1527,7 @@ const Store = {
 /* ===================== LET'S FLOW · Hydraulic Network Studio =====================
    Phase 1 : draw network on web map, auto elevation from DEM, EPANET 2.3 solver (WASM)
    Data model is plain JSON so it can later be moved to a server / database.        */
-const APP = { name: "LET'S FLOW", version: "0.9.1", storeKey: "letsflow.autosave.v1" };
+const APP = { name: "LET'S FLOW", version: "0.9.2", storeKey: "letsflow.autosave.v1" };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -3305,7 +3310,7 @@ $("#helpBox").innerHTML = `<div class="mh"><h2>LET'S FLOW · วิธีใช�
 <tr><td><kbd>Ctrl+S</kbd></td><td>บันทึกทันที</td><td><kbd>Ctrl+Shift+S</kbd></td><td>บันทึกเป็นโครงการใหม่</td></tr>
 <tr><td><kbd>Delete</kbd></td><td>ลบรายการที่เลือก</td><td><kbd>F</kbd></td><td>ซูมเห็นทั้งโครงข่าย</td></tr><tr><td><kbd>L</kbd></td><td>Profile HGL (คลิก 2 จุด)</td><td><kbd>Z</kbd></td><td>วาดขอบเขต DMA</td></tr></table><p class="note"><b>คุณภาพน้ำ:</b> เลือก อายุน้ำ / คลอรีน / Trace ที่แผงขวา (ใช้โหมด EPS 72 ชม.+) · <b>DMA:</b> วาดขอบเขตแล้วดูน้ำเข้า MNF AZNP และสอบเทียบน้ำรั่ว · <b>ฉากทัศน์:</b> บันทึกผลก่อน–หลังปรับ PRV เพื่อเทียบน้ำรั่ว · <b>รายงาน:</b> ปุ่ม “รายงาน” พิมพ์หรือบันทึกเป็น PDF</p>
 <p class="note"><b>หน่วย:</b> อัตราไหล L/s หรือ m³/h (เลือกได้ที่แผงตั้งค่า “หน่วยอัตราไหล”; ไฟล์ .inp ที่ส่งออกใช้ LPS) · ความยาว m · เส้นผ่านศูนย์กลาง mm · ความดัน m (น้ำ) · ค่าระดับ m รทก. (อ้างอิง EGM2008 ของ Copernicus DEM)</p>
-<p class="note"><b>จำลองตามเวลา (EPS):</b> เลือกโหมดที่แผงขวา (คลิกพื้นที่ว่างบนแผนที่) กำหนด Demand pattern ที่ปุ่ม Pattern และตั้งปั๊มให้เดิน/หยุดตามระดับถังสูงได้ที่แผงของปั๊ม หลังคำนวณใช้แถบเวลาด้านล่างแผนที่เพื่อดูผลรายชั่วโมง</p><p class="note"><b>ค้นหาจุดรั่ว (คีย์ K):</b> เลือกจุดที่ติด pressure logger แล้วกรอกหรือวางความดันก่อน–หลังเกิดรั่ว (ค่าเฉลี่ยช่วง MNF) ระบบวางรอยรั่วสมมุติทีละจุดที่เวลา MNF แล้วเทียบรูปแบบความดันที่ลดลง ได้แผนที่ความน่าจะเป็นและบริเวณที่ควรสำรวจ (ครอบคลุม 80%) · มีโหมดซ้อม ประเมินชุด logger และแนะนำตำแหน่งติดตั้ง logger</p><p class="note"><b>Step Test Design:</b> สลับโหมดที่แถบด้านบน (หรือปุ่ม “Step Test” ในแผงของโซน) วางประตูน้ำ SV/BV/CV บนท่อ มาตร DMA และ PT ตรงทางน้ำเข้า และจุดรั่วจำลอง จัดลำดับการปิด แล้วกด “จำลอง Step Test” เพื่อเล่นการปิดทีละขั้น ค่ามาตรและแรงดันแสดงเป็นกล่องตัวเลขข้างอุปกรณ์และกราฟตามเวลา · คีย์ 1/2/3 = SV/BV/CV, M = มาตร, P = PT, R = รั่วจำลอง, Space = เล่น/หยุด · ใช้ข้อมูล flow logger จริงเทียบได้ · แท็บ Step Test ด้านล่าง (ตาราง) ใช้กรอกผลภาคสนามแบบรายขั้น</p><p class="note"><b>การบันทึก:</b> ระบบบันทึกอัตโนมัติทุกครั้งที่แก้ไข (จุดสีเขียวบนปุ่ม “บันทึก” = บันทึกแล้ว · สีเหลือง = กำลังบันทึก) · ปุ่ม ▾ ข้างปุ่มบันทึกมี “เก็บเป็นฉบับ” ไว้ตั้งชื่อจุดบันทึกก่อนลองแก้แบบอื่น “บันทึกเป็นโครงการใหม่” และ “ฉบับที่บันทึกไว้” สำหรับคืนค่าหรือแยกฉบับเก่าเป็นโครงการใหม่</p><p class="note"><b>บัญชีและโครงการ:</b> เก็บในเบราว์เซอร์ของเครื่องนี้ (ยังไม่เชื่อมเซิร์ฟเวอร์กลาง) ควรดาวน์โหลด .json สำรองงานสำคัญจากเมนู “ไฟล์”</p>
+<p class="note"><b>จำลองตามเวลา (EPS):</b> เลือกโหมดที่แผงขวา (คลิกพื้นที่ว่างบนแผนที่) กำหนด Demand pattern ที่ปุ่ม Pattern และตั้งปั๊มให้เดิน/หยุดตามระดับถังสูงได้ที่แผงของปั๊ม หลังคำนวณใช้แถบเวลาด้านล่างแผนที่เพื่อดูผลรายชั่วโมง</p><p class="note"><b>ค้นหาจุดรั่ว (คีย์ K):</b> เลือกจุดที่ติด pressure logger แล้วกรอกหรือวางความดันก่อน–หลังเกิดรั่ว (ค่าเฉลี่ยช่วง MNF) ระบบวางรอยรั่วสมมุติทีละจุดที่เวลา MNF แล้วเทียบรูปแบบความดันที่ลดลง ได้แผนที่ความน่าจะเป็นและบริเวณที่ควรสำรวจ (ครอบคลุม 80%) · มีโหมดซ้อม ประเมินชุด logger และแนะนำตำแหน่งติดตั้ง logger</p><p class="note"><b>Step Test Design:</b> สลับโหมดที่แถบด้านบน (หรือปุ่ม “Step Test” ในแผงของโซน) วางประตูน้ำ SV/BV/CV บนท่อ มาตร DMA และ PT ตรงทางน้ำเข้า และจุดรั่วจำลอง จัดลำดับการปิด แล้วกด “จำลอง Step Test” เพื่อเล่นการปิดทีละขั้น ค่ามาตรและแรงดันแสดงเป็นกล่องตัวเลขข้างอุปกรณ์และกราฟตามเวลา · คีย์ 1/2/3 = SV/BV/CV, M = มาตร, P = PT, R = รั่วจำลอง, Space = เล่น/หยุด · ใช้ข้อมูล flow logger จริงเทียบได้ · แท็บ Step Test ด้านล่าง (ตาราง) ใช้กรอกผลภาคสนามแบบรายขั้น</p><p class="note"><b>การบันทึก:</b> ระบบบันทึกอัตโนมัติทุกครั้งที่แก้ไข (จุดสีเขียวบนปุ่ม “บันทึก” = บันทึกแล้ว · สีเหลือง = กำลังบันทึก) · ปุ่ม ▾ ข้างปุ่มบันทึกมี “เก็บเป็นฉบับ” ไว้ตั้งชื่อจุดบันทึกก่อนลองแก้แบบอื่น “บันทึกเป็นโครงการใหม่” และ “ฉบับที่บันทึกไว้” สำหรับคืนค่าหรือแยกฉบับเก่าเป็นโครงการใหม่</p><p class="note"><b>บัญชีและโครงการ:</b> เก็บในเบราว์เซอร์ของเครื่องนี้ (ยังไม่เชื่อมเซิร์ฟเวอร์กลาง) ควรดาวน์โหลด .json สำรองงานสำคัญจากเมนู “ไฟล์” · งานที่ทำจากไฟล์ในเครื่องกับงานบนเว็บเก็บแยกกัน ย้ายได้ด้วย “สำรองทั้งหมด” แล้ว “กู้คืนจากไฟล์สำรอง”</p><p class="note"><b>เปิดจากเว็บ:</b> กด “ติดตั้งเป็นแอป” (หน้าเข้าสู่ระบบ หรือแถบสำรองในหน้าโครงการ) เพื่อเปิดจากไอคอนบนเครื่อง ใช้ออฟไลน์ได้ และให้เบราว์เซอร์เก็บงานถาวร · iPhone/iPad ใช้ Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม · อย่าทำงานในเบราว์เซอร์ของแอป LINE / Facebook เพราะข้อมูลถูกล้างเมื่อปิด</p>
 <p class="note"><b>แหล่งข้อมูล:</b> แผนที่ © OpenStreetMap / CARTO / Esri / OpenTopoMap · ค่าระดับ: DEM ของหน่วยงานที่นำเข้า (ถ้ามี) → GEM-15 ระดับพื้นดิน 15 m (This dataset is produced by Google, CC BY 4.0) → Copernicus DEM GLO-30 (DSM) จาก AWS Open Data โดยตรง ไม่ต้องใช้ key (สำรองผ่าน OpenTopography ด้วย API key ส่วนตัว) หรือ GEDTM30 v1.2 ระดับพื้นดิน (DTM, © OpenGeoHub, CC BY 4.0) → GLO-90 ผ่าน Open-Meteo · ค้นหาสถานที่ Nominatim</p>
 <p class="note" style="color:var(--ink-3)">LET'S FLOW v${APP.version}</p>`;
 
@@ -8348,8 +8353,9 @@ function refPModeUpd() {
 <script>"use strict";
 /* ==== v0.8.7 · "ทดลองใช้" — enter the program without logging in ====
    A shared local guest account (empId "guest", random hash so nobody can log into it with a password) is created on first
-   use. The session is kept for this browser tab only (sessionStorage). The guest's latest project is reopened; on first use
-   a project with the example network is created so the person lands straight in the editor. */
+   use. The guest's latest project is reopened; on first use a project with the example network is created so the person lands
+   straight in the editor. v0.9.2: the guest session is remembered in this browser (localStorage), so opening the program
+   again goes straight back to the latest guest project, as in the offline file. */
 const GUEST_ID = "guest";
 const isGuest = () => !!Shell.user && (Shell.user.guest || Shell.user.empId === GUEST_ID);
 async function tryNow() {
@@ -8360,7 +8366,7 @@ async function tryNow() {
     let u = await Store.getUser(GUEST_ID);
     if (!u) u = { empId: GUEST_ID, name: "ผู้ทดลองใช้", position: "", unit: "ทดลองใช้งาน", salt: randHex(16), hash: randHex(32), created: now, guest: true };
     u.guest = true; u.lastLogin = now; await Store.putUser(u);
-    setSession(GUEST_ID, false);
+    setSession(GUEST_ID, true);
     await leaveEditor(); Shell.user = u; setUserSettings(u.empId); if (typeof loadDir === "function") { try { await loadDir(); } catch (e) { } }
     renderUserChips();
     const list = (await Store.listProjects(GUEST_ID)) || [];
@@ -8373,6 +8379,17 @@ async function tryNow() {
 }
 const TRY_LABEL = `ทดลองใช้ <small>เข้าโปรแกรมทันที ไม่ต้องเข้าสู่ระบบ</small>`;
 $("#lgTry")?.addEventListener("click", tryNow);
+
+/* v0.9.2 · on start-up, a remembered guest goes straight back into the latest guest project */
+async function guestResume() {
+  try {
+    const s = getSession(); if (!s || s.empId !== GUEST_ID) return;
+    if (!/^(#\/?|#\/login)?$/.test(location.hash || "")) return;   // only on a fresh open, not when a page was asked for
+    const list = (await Store.listProjects(GUEST_ID)) || [];
+    const rec = list.slice().sort((a, c) => String(c.updated || "").localeCompare(String(a.updated || "")))[0];
+    if (rec) history.replaceState(null, "", "#/p/" + encodeURIComponent(rec.id));
+  } catch (e) { }
+}
 </script>
 <script>"use strict";
 /* ==== v0.8.9 · การประปาส่วนภูมิภาค (PWA) logo — colour on white surfaces (printed reports), white on dark ones
@@ -8531,11 +8548,105 @@ document.addEventListener("change", e => {
   else if (el.dataset?.pcls) { pushUndo(); state.options.pipeCls = { ...(state.options.pipeCls || {}), [el.dataset.pcls]: el.value }; const n = pipeIdAll(); renderAll(); changed(); renderPanel(); toast(`ค่าเริ่มต้น ${MATERIALS[el.dataset.pcls]?.name.split(" ")[0]} → ${PIPE_CLS[el.dataset.pcls].opts.find(o => o[0] === el.value)?.[1]} · ปรับ ID ${n.toLocaleString()} เส้น (ท่อที่ตั้งชั้นเองไม่เปลี่ยน)`, "ok"); }
 });
 </script>
+<script>"use strict";
+/* ==== v0.9.2 · keep work safe when opened from the web (GitHub Pages)
+   1) In-app browsers (LINE / Facebook / Instagram / TikTok …) throw storage away when closed: warn, and send LINE to the
+      phone's real browser automatically (?openExternalBrowser=1). Android gets a "เปิดใน Chrome" intent link.
+   2) Install as an app (PWA): manifest + service worker (files sw.js, manifest.webmanifest and icons next to index.html).
+      An installed app gets persistent storage in Chrome/Edge and opens offline. Nothing of this runs from file://.
+   3) Ask for persistent storage at start-up, and show its state in the backup bar. */
+const PWA_UA = navigator.userAgent || "";
+const PWA_WEB = /^https?:$/.test(location.protocol);
+const PWA_SECURE = PWA_WEB && (location.protocol === "https:" || /^(localhost|127\.|\[::1\])/.test(location.hostname));
+const IN_APP = !PWA_WEB ? null
+  : /\bLine\//i.test(PWA_UA) ? "LINE"
+  : /FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(PWA_UA) ? "Facebook"
+  : /Messenger/i.test(PWA_UA) ? "Messenger"
+  : /Instagram/i.test(PWA_UA) ? "Instagram"
+  : /musical_ly|TikTok|BytedanceWebview/i.test(PWA_UA) ? "TikTok"
+  : /MicroMessenger/i.test(PWA_UA) ? "WeChat" : null;
+const PWA_IOS = /iPad|iPhone|iPod/.test(PWA_UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const PWA_ANDROID = /Android/i.test(PWA_UA);
+const PWA = { bip: null, sw: false, persisted: null, justInstalled: false };
+const pwaStandalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+
+/* LINE opens the page in the phone's default browser when the URL carries openExternalBrowser=1 */
+if (IN_APP === "LINE" && !/[?&]openExternalBrowser=1/.test(location.search)) {
+  try { const u = new URL(location.href); u.searchParams.set("openExternalBrowser", "1"); location.replace(u.toString()); } catch (e) { }
+}
+
+function pwaPageUrl() { return location.href.split("#")[0].replace(/[?&]openExternalBrowser=1/, "").replace(/\?$/, ""); }
+function inAppWarning() {
+  if (!IN_APP) return "";
+  const intent = PWA_ANDROID ? `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.replace(":", "")};package=com.android.chrome;end` : "";
+  const how = PWA_IOS ? " (แตะ ⋯ หรือ ↗ มุมจอ แล้วเลือก “เปิดใน Safari / เปิดในเบราว์เซอร์”)" : PWA_ANDROID ? "" : " (เมนู ⋯ → เปิดในเบราว์เซอร์)";
+  return `<div class="sbanner err"><b>กำลังเปิดในเบราว์เซอร์ของแอป ${IN_APP}</b> — แอปนี้ล้างข้อมูลเมื่อปิดหน้า งานและบัญชีที่ทำที่นี่จะหาย ให้เปิดลิงก์ด้วย ${PWA_IOS ? "Safari หรือ Chrome" : "Chrome หรือ Edge"}${how}
+    <div class="sbtns">${intent ? `<a class="btn pri" href="${esc(intent)}">เปิดใน Chrome</a>` : ""}<button class="btn" type="button" data-copy-url>คัดลอกลิงก์</button></div></div>`;
+}
+async function pwaCopyUrl() {
+  const url = pwaPageUrl();
+  try { await navigator.clipboard.writeText(url); toast("คัดลอกลิงก์แล้ว — วางในเบราว์เซอร์ Chrome / Safari", "ok"); return; } catch (e) { }
+  try { const ta = document.createElement("textarea"); ta.value = url; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("คัดลอกลิงก์แล้ว — วางในเบราว์เซอร์ Chrome / Safari", "ok"); }
+  catch (e) { toast("ลิงก์: " + url); }
+}
+
+/* ---- install button / hints, rendered into [data-pwaslot] holders (login card, backup bar) ---- */
+function pwaSlotHtml(where) {
+  if (!PWA_WEB || IN_APP) return "";
+  const pers = PWA.persisted === true;
+  if (pwaStandalone()) return where === "bar" ? `<span class="bk ok" title="เปิดจากแอปที่ติดตั้ง — เบราว์เซอร์ไม่ล้างงานเอง">แอปที่ติดตั้ง · เก็บถาวร ✓</span>` : "";
+  if (PWA.bip) return where === "bar"
+    ? `${pers ? `<span class="bk ok" title="เบราว์เซอร์จะไม่ล้างงานเองเมื่อพื้นที่ใกล้เต็ม">เก็บถาวร ✓</span>` : ""}<button class="btn" type="button" data-pwa-inst title="ติดตั้งแล้วเปิดจากไอคอนบนเครื่อง ใช้ออฟไลน์ได้ และเบราว์เซอร์เก็บงานถาวร">⤓ ติดตั้งเป็นแอป</button>`
+    : `<button class="lbtn linst" type="button" data-pwa-inst>⤓ ติดตั้ง LET'S FLOW เป็นแอป <small>เปิดจากไอคอนบนเครื่อง · ใช้ได้แม้ไม่มีเน็ต · งานเก็บถาวร</small></button>`;
+  if (PWA_IOS && PWA_SECURE) return where === "bar"
+    ? `<span class="bk" title="Safari: แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”">iPhone/iPad: แชร์ → เพิ่มไปยังหน้าจอโฮม</span>`
+    : `<div class="linsth">iPhone / iPad: แตะ <b>แชร์</b> → <b>เพิ่มไปยังหน้าจอโฮม</b> เพื่อใช้เป็นแอปและเก็บงานถาวร</div>`;
+  if (where === "bar") return pers ? `<span class="bk ok" title="เบราว์เซอร์จะไม่ล้างงานเองเมื่อพื้นที่ใกล้เต็ม">เก็บถาวร ✓</span>` : "";
+  return "";
+}
+function pwaRefresh() { document.querySelectorAll("[data-pwaslot]").forEach(el => { el.innerHTML = pwaSlotHtml(el.dataset.pwaslot); }); }
+async function pwaInstall() {
+  const e = PWA.bip; if (!e) return;
+  try { e.prompt(); const r = await e.userChoice; PWA.bip = null; if (r && r.outcome === "accepted") { PWA.justInstalled = true; await pwaPersist(true); } } catch (x) { }
+  pwaRefresh();
+}
+async function pwaPersist(ask) {   // ask=false only reads the state (Firefox would show a permission prompt on persist())
+  if (!navigator.storage) return null;
+  try { PWA.persisted = navigator.storage.persisted ? await navigator.storage.persisted() : null; if (ask && !PWA.persisted && navigator.storage.persist) PWA.persisted = await navigator.storage.persist(); } catch (e) { }
+  if (typeof Safe !== "undefined" && Safe.health) Safe.health.persisted = PWA.persisted;
+  pwaRefresh(); return PWA.persisted;
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-pwa-inst],[data-copy-url]"); if (!t) return;
+  e.preventDefault(); if (t.hasAttribute("data-pwa-inst")) pwaInstall(); else pwaCopyUrl();
+});
+
+/* ---- manifest, icons and service worker (web only; the files sit next to index.html) ---- */
+if (PWA_WEB) {
+  const add = (tag, attrs) => { const el = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); document.head.appendChild(el); };
+  add("meta", { name: "theme-color", content: "#0b2540" });
+  add("link", { rel: "manifest", href: "manifest.webmanifest" });
+  add("link", { rel: "apple-touch-icon", href: "apple-touch-icon.png" });
+  add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
+  add("meta", { name: "mobile-web-app-capable", content: "yes" });
+  add("meta", { name: "apple-mobile-web-app-title", content: "LET'S FLOW" });
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); PWA.bip = e; pwaRefresh(); });
+  window.addEventListener("appinstalled", () => { PWA.bip = null; PWA.justInstalled = true; pwaPersist(true); toast("ติดตั้ง LET'S FLOW แล้ว — เปิดจากไอคอนบนเครื่องได้ แม้ไม่มีอินเทอร์เน็ต", "ok"); });
+  if (PWA_SECURE && "serviceWorker" in navigator && !IN_APP) {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      PWA.sw = true;
+      navigator.serviceWorker.ready.then(r => { try { (r.active || reg.active)?.postMessage({ type: "cache-page", url: pwaPageUrl() }); } catch (e) { } });
+    }).catch(() => { PWA.sw = false; });
+  }
+  pwaPersist(false);
+}
+</script>
 <script>/* ==== v0.6.16 · เกี่ยวกับ Platform: platform, version, development history, developer, licences ==== */
 const ABOUT = {
-  build: "2 ธ.ค. 2569",
+  build: "9 ธ.ค. 2569",
   dev: { name: "นายสิทธิกร แพงพุฒ", title: "ผู้อำนวยการกองเทคโนโลยีสารสนเทศระบบจำหน่าย (ผอ.กทจ.)", org: ["กองเทคโนโลยีสารสนเทศระบบจำหน่าย", "สำนักควบคุมน้ำสูญเสีย", "การประปาส่วนภูมิภาค (กปภ.)"] },
   history: [
+    ["0.9.2", "9 ธ.ค. 2569", "เปิดจากเว็บแล้วงานไม่หาย: ติดตั้ง LET'S FLOW เป็นแอป (PWA) ได้ — เปิดจากไอคอนบนเครื่อง ใช้ออฟไลน์ได้ และเบราว์เซอร์เก็บงานถาวร · เตือนเมื่อเปิดในแอป LINE / Facebook / Instagram / TikTok (ล้างข้อมูลเมื่อปิด) LINE เปิดในเบราว์เซอร์ของเครื่องให้อัตโนมัติ · โหมดทดลองใช้จำการเข้าใช้ไว้ เปิดใหม่กลับเข้าโครงการล่าสุดทันที · แถบสำรองแสดงสถานะเก็บถาวร"],
     ["0.9.1", "2 ธ.ค. 2569", "ท่อ PB ใช้ตารางผู้ผลิต: OD และความหนา SDR 17 / 13.5 / 11 / 9 ขนาด 15–150 (ค่าเริ่มต้น SDR 13.5 · ขนาดที่ไม่มีชั้นนั้นใช้ชั้นหนาถัดไป)"],
     ["0.9.0", "2 ธ.ค. 2569", "ขนาดท่อ: กรอกขนาดระบุ ระบบคำนวณเส้นผ่านศูนย์กลางภายใน (ID) ที่ใช้คำนวณจากตาราง OD และความหนาตามวัสดุ — เหล็กเหนียว (ใต้ดิน/บนดิน) · HDPE PE100 ค่าเริ่มต้น PN 6 · PVC ชั้น 8.5 · PB SDR 13.5 (ตารางผู้ผลิต ขนาด 15–150) · GS ชั้น M · วัสดุอื่นใช้ขนาดระบุ · เปลี่ยนชั้นท่อรายเส้นหรือค่าเริ่มต้นทั้งโครงการได้ · ปุ่มกรอก ID เอง · ไฟล์ .inp ใช้ค่า ID เดิม"],
     ["0.8.10", "1 ธ.ค. 2569", "ปรับข้อความหน้าเข้าสู่ระบบเป็นสรุปความสามารถล่าสุดของระบบ (GIS กปภ. · ค่าระดับ GEM-15 · Step Test · TwinNODE · TwinSense)"],
@@ -8689,7 +8800,7 @@ async function route() {
   try {
     const s = getSession(); const u = s && await Store.getUser(s.empId);
     if (!u) { await leaveEditor(); Shell.user = null; $("#lgStore").innerHTML = storageWarning(Safe.health); showScreen("login"); if (location.hash !== "#/login") history.replaceState(null, "", "#/login"); return; }
-    if (Shell.user?.empId !== u.empId) { Shell.user = u; setUserSettings(u.empId); await migrateLegacy(u); await loadDir(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { } }
+    if (Shell.user?.empId !== u.empId) { Shell.user = u; setUserSettings(u.empId); await migrateLegacy(u); await loadDir(); try { if (typeof pwaPersist === "function") pwaPersist(true); else if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { } }
     renderUserChips();
     const m = (location.hash || "").match(/^#\/p\/(.+)$/);
     if (m) { await openProject(decodeURIComponent(m[1])); return; }
@@ -9072,6 +9183,7 @@ async function checkStorage() {
   Safe.health = r; return r;
 }
 function storageWarning(r) {
+  if (typeof inAppWarning === "function") { const w = inAppWarning(); if (w) return w; }
   if (!r) return "";
   if (!r.idb) return `<div class="sbanner err"><b>เบราว์เซอร์นี้ไม่อนุญาตให้เก็บข้อมูล</b> งานจะไม่ถูกบันทึกและเข้าสู่ระบบไม่ได้ (มักเกิดจากการเปิดในหน้าตัวอย่างของแอป หรือโหมดไม่ระบุตัวตน) — ดาวน์โหลดไฟล์ LetsFlow.html แล้วเปิดด้วย Chrome หรือ Edge</div>`;
   if (r.embedded) return `<div class="sbanner warn"><b>กำลังเปิดในหน้าตัวอย่าง</b> งานอาจหายเมื่อปิดหน้านี้ — ดาวน์โหลดไฟล์ LetsFlow.html แล้วเปิดด้วย Chrome หรือ Edge</div>`;
@@ -9161,7 +9273,7 @@ function renderBackupBar() {
   if (Safe.dirState === "granted") state = `<span class="bk ok">บันทึกอัตโนมัติลงโฟลเดอร์ “${esc(Safe.dir.name)}”</span>`;
   else if (Safe.dirState === "prompt") state = `<span class="bk warn">โฟลเดอร์ “${esc(Safe.dir.name)}” รอการอนุญาตใหม่ — งานใหม่ยังไม่ถูกบันทึกลงโฟลเดอร์</span>`;
   else state = `<span class="bk ${stale ? "warn" : ""}">งานเก็บในเบราว์เซอร์เครื่องนี้ · สำรองล่าสุด ${lb ? relTime(lb) : "ยังไม่เคย"}</span>`;
-  box.innerHTML = `${storageWarning(h)}<div class="bkrow">${state}<span class="sp"></span>
+  box.innerHTML = `${storageWarning(h)}<div class="bkrow">${state}<span class="bkpwa" data-pwaslot="bar">${typeof pwaSlotHtml === "function" ? pwaSlotHtml("bar") : ""}</span><span class="sp"></span>
     ${h.fsa ? (Safe.dirState === "granted" ? `<button class="btn" id="bkImpDir">นำเข้าจากโฟลเดอร์</button><button class="btn" id="bkDisc">ยกเลิกโฟลเดอร์</button>` : Safe.dirState === "prompt" ? `<button class="btn pri" id="bkAllow">อนุญาตโฟลเดอร์</button>` : `<button class="btn pri" id="bkDir" title="บันทึกทุกโครงการเป็นไฟล์ในโฟลเดอร์ที่เลือก เช่น โฟลเดอร์ OneDrive / Google Drive">เชื่อมโฟลเดอร์บันทึกอัตโนมัติ</button>`) : ""}
     <button class="btn" id="bkExp">สำรองทั้งหมด (.json)</button><button class="btn" id="bkRes">กู้คืนจากไฟล์สำรอง</button></div>`;
   $("#bkExp").onclick = exportAll; $("#bkRes").onclick = () => $("#pjRestore").click();
@@ -9177,7 +9289,7 @@ async function otherAccountsHint() {
 /* ---------------- production build: no built-in developer account ---------------- */
 async function ensureDevUser() { }
 /* ---------------- start ---------------- */
-checkStorage().then(ensureDevUser).then(route);
+checkStorage().then(ensureDevUser).then(() => (typeof guestResume === "function" ? guestResume() : null)).then(route);
 
 
 /* ---------------- v0.4.6 save button · versions · save as ---------------- */
